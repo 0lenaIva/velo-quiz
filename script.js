@@ -110,13 +110,13 @@ const questions = [
 ];
 
 const facts = [
-    'Першу задокументовану велогонку провели 31 травня 1868 року в парку Сен-Клу поблизу Парижа на дистанції близько 1200 метрів.',
-    'Першу задокументовану велогонку провели 31 травня 1868 року в парку Сен-Клу поблизу Парижа на дистанції близько 1200 метрів.',
-    'Першу задокументовану велогонку провели 31 травня 1868 року в парку Сен-Клу поблизу Парижа на дистанції близько 1200 метрів.',
-    'Першу задокументовану велогонку провели 31 травня 1868 року в парку Сен-Клу поблизу Парижа на дистанції близько 1200 метрів.'
-]
+    "Першу задокументовану велогонку провели 31 травня 1868 року в парку Сен-Клу поблизу Парижа на дистанції близько 1200 метрів.",
+    "Веселкову майку чемпіона світу UCI можна носити лише у тій дисципліні та категорії, у якій здобуто титул (наприклад, у шосейній гонці або роздільному старті).",
+    "Омніум в олімпійському велотреку об'єднує чотири окремі дисципліни: скретч, темпову гонку, гонку з вибуванням і гонку за очками.",
+    "Гонка «Льєж — Бастонь — Льєж» уперше відбулася у 1892 році, через що за нею закріпилося прізвисько «La Doyenne» («Старенька»)."
+];
 
-const interfalFact = 3;
+const intervalFact = 3;
 
 document.addEventListener("DOMContentLoaded", () => {
     const startScreen = document.querySelector("#start_screen") || document.querySelector("#start-screen");
@@ -136,19 +136,22 @@ document.addEventListener("DOMContentLoaded", () => {
             <button id="restart-btn" type="button">Пройти ще раз</button>
         </div>
     `;
-    let factScreen = document.querySelector("#fact-screen")
-    if (!factScreen){
-        factScreen = document.createElement("section")
-        factScreen.id = "fact-screen"
-        factScreen.className = 'hide'
+
+    let factScreen = document.querySelector("#fact-screen");
+    if (!factScreen) {
+        factScreen = document.createElement("section");
+        factScreen.id = "fact-screen";
+        factScreen.className = "hide";
         factScreen.innerHTML = `
             <div class="fact-card">
                 <p class="fact-lebel">Цікавий факт</p>
                 <p class="fact-text"></p>
-                <button type="button" id = "next-btn">далі</button>
+                <button type="button" id="next-btn">Далі</button>
             </div>
-        `
+        `;
+        document.body.appendChild(factScreen);
     }
+
     const quizBox = document.querySelector("#quiz-box");
     const progressText = document.querySelector("#progress-text");
     const questionText = document.querySelector("#question-text");
@@ -156,8 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const resultScreen = document.querySelector("#result-screen");
     const resultText = document.querySelector("#result-text");
     const restartBtn = document.querySelector("#restart-btn");
-    const factText = document.querySelector('.fact-text')
-    const nextBtn = document.querySelector('#next-btn')
+    const factText = factScreen.querySelector(".fact-text");
+    const nextBtn = factScreen.querySelector("#next-btn");
+
     let index = 0;
     let score = 0;
     let isAnswering = false;
@@ -185,20 +189,39 @@ document.addEventListener("DOMContentLoaded", () => {
             answersContainer.appendChild(btn);
         });
     }
-    function openFactScreen(){
-        const currentFact = facts[factIndex % facts.length]
-        factIndex++;
-        startScreen?.classList.add('hide')
-        quizScreen.classList.add('hide')
-        resultScreen?.classList.add('hide')
-        factScreen.classList.remove('hide')
 
-        factText.textContent = currentFact
-
-        if (nextBtn){
-            nextBtn.textContent = index + 1< questions.length ? "Далі" : "До результату"
+    function advanceAfterAnswer() {
+        index++;
+        if (index < questions.length) {
+            startScreen?.classList.add("hide");
+            factScreen.classList.add("hide");
+            resultScreen?.classList.add("hide");
+            quizScreen.classList.remove("hide");
+            quizBox?.classList.remove("hide");
+            showQuestion(questions[index]);
+        } else {
+            showResult();
         }
     }
+
+    function openFactScreen() {
+        const currentFact = facts[factIndex % facts.length];
+        factIndex++;
+
+        startScreen?.classList.add("hide");
+        quizScreen.classList.add("hide");
+        resultScreen?.classList.add("hide");
+        factScreen.classList.remove("hide");
+
+        if (factText) {
+            factText.textContent = currentFact;
+        }
+
+        if (nextBtn) {
+            nextBtn.textContent = index + 1 < questions.length ? "Далі" : "До результату";
+        }
+    }
+
     function checkAnswer(answerIndex, clickedBtn) {
         if (isAnswering) return;
         isAnswering = true;
@@ -218,11 +241,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         setTimeout(() => {
-            index++;
-            if (index < questions.length) {
-                showQuestion(questions[index]);
+            const answeredCount = index + 1;
+            if (answeredCount % intervalFact === 0 && answeredCount < questions.length) {
+                openFactScreen();
             } else {
-                showResult();
+                advanceAfterAnswer();
             }
         }, 650);
     }
@@ -233,9 +256,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const total = questions.length;
         const acc = total > 0 ? Math.round((score / total) * 100) : 0;
 
-        resultText.textContent = `Твій результат: ${score}/${total} (${acc}%)`;
+        startScreen?.classList.add("hide");
+        factScreen.classList.add("hide");
+        quizScreen.classList.remove("hide");
         quizBox.classList.add("hide");
         resultScreen.classList.remove("hide");
+        resultText.textContent = `Твій результат: ${score}/${total} (${acc}%)`;
     }
 
     function startGame() {
@@ -243,7 +269,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         index = 0;
         score = 0;
+        factIndex = 0;
+        isAnswering = false;
+
         startScreen?.classList.add("hide");
+        factScreen.classList.add("hide");
         resultScreen?.classList.add("hide");
         quizBox?.classList.remove("hide");
         quizScreen.classList.remove("hide");
@@ -254,9 +284,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function showStartScreen() {
         startScreen?.classList.remove("hide");
         quizScreen.classList.add("hide");
+        factScreen.classList.add("hide");
         resultScreen?.classList.add("hide");
     }
 
+    nextBtn?.addEventListener("click", advanceAfterAnswer);
     startBtn?.addEventListener("click", startGame);
     restartBtn?.addEventListener("click", startGame);
 
